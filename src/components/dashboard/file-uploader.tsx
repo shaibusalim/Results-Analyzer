@@ -14,60 +14,51 @@ interface FileUploaderProps {
 
 export default function FileUploader({ onUpload, isLoading }: FileUploaderProps) {
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const [selectedFile, setSelectedFile] = useState<File | null>(null);
-  const [studentName, setStudentName] = useState('');
+  const [selectedFiles, setSelectedFiles] = useState<FileList | null>(null);
 
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    if (file) {
-      setSelectedFile(file);
+    const files = event.target.files;
+    if (files && files.length > 0) {
+      setSelectedFiles(files);
+    } else {
+      setSelectedFiles(null);
     }
   };
 
   const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (!selectedFile || !studentName) {
-      alert('Please provide a student name and select a file.');
+    if (!selectedFiles) {
+      alert('Please select one or more files to upload.');
       return;
     }
     const formData = new FormData();
-    formData.append('studentName', studentName);
-    formData.append('reportCard', selectedFile);
+    for (let i = 0; i < selectedFiles.length; i++) {
+        formData.append('reportCards', selectedFiles[i]);
+    }
     onUpload(formData);
   };
 
   return (
     <Card className="w-full max-w-lg text-left shadow-lg animate-fade-in">
       <CardHeader>
-        <CardTitle className="text-2xl">Upload Student Report Card</CardTitle>
-        <CardDescription>Upload an image of a report card to analyze grades.</CardDescription>
+        <CardTitle className="text-2xl">Upload Student Report Cards</CardTitle>
+        <CardDescription>Upload one or more report card images or PDFs to analyze grades.</CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col items-center gap-6 p-8">
         <form onSubmit={handleSubmit} className="w-full space-y-6">
           <div className="space-y-2">
-            <Label htmlFor="studentName">Student Name</Label>
-            <Input
-              id="studentName"
-              type="text"
-              placeholder="Enter student's full name"
-              value={studentName}
-              onChange={(e) => setStudentName(e.target.value)}
-              required
-            />
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="reportCard">Report Card Image</Label>
-            <Input id="reportCard" type="file" ref={fileInputRef} onChange={handleFileChange} accept="image/*" required />
+            <Label htmlFor="reportCard">Report Card Files</Label>
+            <Input id="reportCard" type="file" ref={fileInputRef} onChange={handleFileChange} accept="image/*,application/pdf" required multiple />
           </div>
 
-          <Button type="submit" size="lg" className="w-full" disabled={isLoading || !selectedFile || !studentName}>
+          <Button type="submit" size="lg" className="w-full" disabled={isLoading || !selectedFiles}>
             {isLoading ? (
               <>
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                 Analyzing...
               </>
             ) : (
-              'Analyze Report Card'
+              'Analyze Report Cards'
             )}
           </Button>
         </form>

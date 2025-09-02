@@ -9,11 +9,10 @@ const SubjectGradeSchema = z.object({
 });
 
 export const ReportCardInputSchema = z.object({
-  studentName: z.string().describe("The full name of the student."),
   photoDataUri: z
     .string()
     .describe(
-      "A photo of the report card, as a data URI that must include a MIME type and use Base64 encoding. Expected format: 'data:<mimetype>;base64,<encoded_data>'."
+      "A photo or PDF of the report card, as a data URI that must include a MIME type and use Base64 encoding. Expected format: 'data:<mimetype>;base64,<encoded_data>'."
     ),
 });
 export type ReportCardInput = z.infer<typeof ReportCardInputSchema>;

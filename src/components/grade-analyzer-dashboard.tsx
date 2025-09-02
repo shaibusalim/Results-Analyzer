@@ -33,7 +33,7 @@ export default function GradeAnalyzerDashboard({
     setIsLoading(false);
     toast({
       title: 'Success!',
-      description: 'Student results have been analyzed.',
+      description: `Analyzed ${students.length} student result(s).`,
     });
   };
 
@@ -51,20 +51,18 @@ export default function GradeAnalyzerDashboard({
   const handleFileUpload = async (formData: FormData) => {
     setIsLoading(true);
     try {
-      const student = await uploadAndAnalyze(formData);
-      if (student) {
-        // For a single student upload, we can't rank, but we can show stats
-        // To show a ranked list, we'd need to fetch existing students and re-rank
-        handleDataLoaded([student]);
+      const students = await uploadAndAnalyze(formData);
+      if (students && students.length > 0) {
+        handleDataLoaded(students);
       } else {
-        throw new Error('Analysis failed to return student data.');
+        throw new Error('Analysis failed to return any student data.');
       }
     } catch (error) {
       console.error(error);
       toast({
         variant: 'destructive',
         title: 'Analysis Failed',
-        description: (error as Error).message || 'Could not analyze the uploaded file.',
+        description: (error as Error).message || 'Could not analyze the uploaded file(s).',
       });
       setIsLoading(false);
     }

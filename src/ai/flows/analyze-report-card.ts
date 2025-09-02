@@ -23,12 +23,12 @@ const reportCardPrompt = ai.definePrompt({
   input: {schema: ReportCardInputSchema},
   output: {schema: ReportCardOutputSchema},
   prompt: `You are an expert at reading and interpreting student report cards from Ghana (BECE).
-  Your task is to analyze the provided image of a report card for the student named {{{studentName}}}.
+  Your task is to analyze the provided image of a report card.
 
   First, verify that the image is indeed a student report card.
   
   If it is a report card, extract the following information:
-  1. The student's name. Confirm it matches the provided name.
+  1. The student's full name as it appears on the document.
   2. A list of all subjects and their corresponding numerical grades. BECE grades range from 1 (best) to 9 (worst).
 
   If the image is not a report card, or if the information cannot be extracted, set the isReportCard flag to false.
