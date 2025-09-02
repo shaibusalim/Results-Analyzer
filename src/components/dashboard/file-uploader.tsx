@@ -3,54 +3,77 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { FileUp, Loader2 } from 'lucide-react';
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
+import { Input } from '../ui/input';
+import { Label } from '../ui/label';
 
 interface FileUploaderProps {
-  onDataLoaded: () => void;
+  onUpload: (formData: FormData) => void;
   isLoading: boolean;
 }
 
-export default function FileUploader({ onDataLoaded, isLoading }: FileUploaderProps) {
+export default function FileUploader({ onUpload, isLoading }: FileUploaderProps) {
   const fileInputRef = useRef<HTMLInputElement>(null);
-
-  const handleUploadClick = () => {
-    // In a real app, you would trigger the file input.
-    // Since this is a demo, we directly call onDataLoaded.
-    onDataLoaded();
-    // fileInputRef.current?.click();
-  };
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [studentName, setStudentName] = useState('');
 
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (file) {
-      // Here you would parse the file and then call onDataLoaded with the parsed data
-      console.log('File selected:', file.name);
-      onDataLoaded();
+      setSelectedFile(file);
     }
   };
 
+  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!selectedFile || !studentName) {
+      alert('Please provide a student name and select a file.');
+      return;
+    }
+    const formData = new FormData();
+    formData.append('studentName', studentName);
+    formData.append('reportCard', selectedFile);
+    onUpload(formData);
+  };
+
   return (
-    <Card className="w-full max-w-lg text-center shadow-lg animate-fade-in">
+    <Card className="w-full max-w-lg text-left shadow-lg animate-fade-in">
       <CardHeader>
-        <CardTitle className="text-2xl">Upload Student Results</CardTitle>
-        <CardDescription>Upload an Excel (.xlsx, .csv) or PDF file to begin analysis.</CardDescription>
+        <CardTitle className="text-2xl">Upload Student Report Card</CardTitle>
+        <CardDescription>Upload an image of a report card to analyze grades.</CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col items-center gap-6 p-8">
-        <div className="p-8 bg-primary/10 rounded-full">
-          <FileUp className="w-16 h-16 text-primary" />
-        </div>
-        <input type="file" ref={fileInputRef} onChange={handleFileChange} className="hidden" accept=".xlsx,.csv,.pdf" />
-        <Button size="lg" onClick={handleUploadClick} disabled={isLoading}>
-          {isLoading ? (
-            <>
-              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-              Analyzing...
-            </>
-          ) : (
-            'Upload File & Analyze'
-          )}
-        </Button>
-        <p className="text-xs text-muted-foreground">Connect to your database to load live data.</p>
+        <form onSubmit={handleSubmit} className="w-full space-y-6">
+          <div className="space-y-2">
+            <Label htmlFor="studentName">Student Name</Label>
+            <Input
+              id="studentName"
+              type="text"
+              placeholder="Enter student's full name"
+              value={studentName}
+              onChange={(e) => setStudentName(e.target.value)}
+              required
+            />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="reportCard">Report Card Image</Label>
+            <Input id="reportCard" type="file" ref={fileInputRef} onChange={handleFileChange} accept="image/*" required />
+          </div>
+
+          <Button type="submit" size="lg" className="w-full" disabled={isLoading || !selectedFile || !studentName}>
+            {isLoading ? (
+              <>
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                Analyzing...
+              </>
+            ) : (
+              'Analyze Report Card'
+            )}
+          </Button>
+        </form>
+        <p className="text-xs text-muted-foreground text-center">
+          Alternatively, connect to your database to load live student data.
+        </p>
       </CardContent>
     </Card>
   );

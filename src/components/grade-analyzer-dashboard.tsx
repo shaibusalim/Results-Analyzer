@@ -1,13 +1,14 @@
 'use client';
 
-import { useState, useMemo } from 'react';
+import { useState } from 'react';
 import type { Student, PerformanceStats } from '@/types/student';
 import { calculateAggregateAndRank, getPerformanceStats } from '@/lib/analysis';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
-import { Download, FileUp, Loader2 } from 'lucide-react';
+import { Download, FileUp } from 'lucide-react';
 import FileUploader from './dashboard/file-uploader';
 import GradeAnalyzerView from './grade-analyzer-view';
+import { uploadAndAnalyze } from '@/actions/upload-action';
 
 export type AnalysisResults = PerformanceStats & { rankedStudents: Student[] };
 
@@ -23,9 +24,6 @@ export default function GradeAnalyzerDashboard({
   const { toast } = useToast();
 
   const handleDataLoaded = (students: Student[]) => {
-    setIsLoading(true);
-    // This is now a local calculation, so it should be fast.
-    // The timeout is removed.
     const studentsWithAggregatesAndRank = calculateAggregateAndRank(students);
     const performanceStats = getPerformanceStats(studentsWithAggregatesAndRank);
     setAnalysisResults({
@@ -35,7 +33,7 @@ export default function GradeAnalyzerDashboard({
     setIsLoading(false);
     toast({
       title: 'Success!',
-      description: 'Student results have been uploaded and analyzed.',
+      description: 'Student results have been analyzed.',
     });
   };
 
@@ -50,24 +48,26 @@ export default function GradeAnalyzerDashboard({
     setAnalysisResults(null);
   };
 
-  // The logic for file uploading and processing would go here
-  // For now, we will simulate it. A real implementation would
-  // involve parsing the uploaded file.
-  const handleFileUpload = () => {
-    // This would be replaced with actual file processing logic
-    // that returns a Student[] array.
-    // For the demo, we are showing an empty uploader.
+  const handleFileUpload = async (formData: FormData) => {
     setIsLoading(true);
-    setTimeout(() => {
-        // In a real app, you'd parse the file here and call handleDataLoaded
-        toast({
-            variant: 'destructive',
-            title: 'File Upload Not Implemented',
-            description: 'This is a demo. File parsing needs to be implemented.',
-        });
-        setIsLoading(false);
-    }, 1000)
-
+    try {
+      const student = await uploadAndAnalyze(formData);
+      if (student) {
+        // For a single student upload, we can't rank, but we can show stats
+        // To show a ranked list, we'd need to fetch existing students and re-rank
+        handleDataLoaded([student]);
+      } else {
+        throw new Error('Analysis failed to return student data.');
+      }
+    } catch (error) {
+      console.error(error);
+      toast({
+        variant: 'destructive',
+        title: 'Analysis Failed',
+        description: (error as Error).message || 'Could not analyze the uploaded file.',
+      });
+      setIsLoading(false);
+    }
   };
 
   return (
@@ -95,7 +95,7 @@ export default function GradeAnalyzerDashboard({
       <main className="flex-1 container mx-auto p-4 sm:p-6 lg:p-8">
         {!analysisResults ? (
           <div className="flex items-center justify-center h-[calc(100vh-15rem)]">
-            <FileUploader onDataLoaded={handleFileUpload} isLoading={isLoading} />
+            <FileUploader onUpload={handleFileUpload} isLoading={isLoading} />
           </div>
         ) : (
           <GradeAnalyzerView analysisResults={analysisResults}>
