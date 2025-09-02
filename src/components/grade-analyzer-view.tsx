@@ -6,6 +6,9 @@ import StudentRankingTable from './dashboard/student-ranking-table';
 import SubjectPerformanceChart from './dashboard/subject-performance-chart';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './ui/card';
 import { Skeleton } from './ui/skeleton';
+import { Button } from './ui/button';
+import Link from 'next/link';
+import { Users } from 'lucide-react';
 
 export default function GradeAnalyzerView({
   analysisResults,
@@ -26,6 +29,22 @@ export default function GradeAnalyzerView({
         <div className="space-y-6">
           <SubjectPerformanceChart data={analysisResults.subjectAverages} />
           {children}
+           <Card>
+            <CardHeader>
+              <CardTitle>Detailed View</CardTitle>
+              <CardDescription>
+                View a detailed breakdown of all student results.
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <Button asChild className="w-full">
+                <Link href="/students">
+                  <Users />
+                  View All Students
+                </Link>
+              </Button>
+            </CardContent>
+          </Card>
         </div>
       </div>
     </div>
