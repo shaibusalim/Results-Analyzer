@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useMemo } from 'react';
-import type { Student, PerformanceStats } from '@/types/student';
+import type { Student } from '@/types/student';
 import { mockStudentData } from '@/data/mock-data';
 import { calculateAggregateAndRank, getPerformanceStats } from '@/lib/analysis';
 import { Button } from '@/components/ui/button';

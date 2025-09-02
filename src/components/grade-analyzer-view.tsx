@@ -24,6 +24,7 @@ export default function GradeAnalyzerView({
         <div className="space-y-6">
           <SubjectPerformanceChart data={analysisResults.subjectAverages} />
           <Suspense fallback={<AiSummarySkeleton />}>
+            {/* @ts-expect-error Async Server Component */}
             <AiSummaryLoader results={analysisResults} />
           </Suspense>
         </div>
