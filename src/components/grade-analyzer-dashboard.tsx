@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { Student } from '@/types/student';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
@@ -23,6 +23,10 @@ export default function GradeAnalyzerDashboard({
   const { toast } = useToast();
   const router = useRouter();
 
+  useEffect(() => {
+    setAnalysisResults(initialResults);
+  }, [initialResults]);
+
   const handleDataLoaded = (students: Student[]) => {
     setIsLoading(false);
     toast({
@@ -43,7 +47,7 @@ export default function GradeAnalyzerDashboard({
   const handleReset = () => {
     // In a real app this might clear the DB or part of it
     // For now, it just resets the view, but data is persisted
-    setAnalysisResults(null); 
+    setAnalysisResults(null);
     router.refresh(); // Go back to uploader
   };
 
