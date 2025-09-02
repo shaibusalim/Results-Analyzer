@@ -1,12 +1,12 @@
 'use client';
 
 import { useState, useMemo, Suspense } from 'react';
-import type { Student } from '@/types/student';
+import type { Student, PerformanceStats } from '@/types/student';
 import { mockStudentData } from '@/data/mock-data';
 import { calculateAggregateAndRank, getPerformanceStats } from '@/lib/analysis';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
-import { Download, FileUp, Loader2, RefreshCw } from 'lucide-react';
+import { Download, FileUp } from 'lucide-react';
 import FileUploader from './dashboard/file-uploader';
 import StatsGrid from './dashboard/stats-grid';
 import StudentRankingTable from './dashboard/student-ranking-table';
@@ -14,6 +14,32 @@ import SubjectPerformanceChart from './dashboard/subject-performance-chart';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './ui/card';
 import { Skeleton } from './ui/skeleton';
 import AiSummaryLoader from './dashboard/ai-summary-loader';
+
+export function GradeAnalyzerView({
+  analysisResults,
+}: {
+  analysisResults: (PerformanceStats & { rankedStudents: Student[] }) | null;
+}) {
+  if (!analysisResults) return null;
+
+  return (
+    <div className="space-y-6">
+      <StatsGrid stats={analysisResults} />
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div className="lg:col-span-2">
+          <StudentRankingTable students={analysisResults.rankedStudents} />
+        </div>
+        <div className="space-y-6">
+          <SubjectPerformanceChart data={analysisResults.subjectAverages} />
+          <Suspense fallback={<AiSummarySkeleton />}>
+            {/* @ts-expect-error Async Server Component */}
+            <AiSummaryLoader results={analysisResults} />
+          </Suspense>
+        </div>
+      </div>
+    </div>
+  );
+}
 
 export default function GradeAnalyzerDashboard() {
   const [students, setStudents] = useState<Student[]>([]);
@@ -82,20 +108,7 @@ export default function GradeAnalyzerDashboard() {
             <FileUploader onDataLoaded={handleDataLoaded} isLoading={isLoading} />
           </div>
         ) : (
-          <div className="space-y-6">
-            <StatsGrid stats={analysisResults} />
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-              <div className="lg:col-span-2">
-                <StudentRankingTable students={analysisResults.rankedStudents} />
-              </div>
-              <div className="space-y-6">
-                <SubjectPerformanceChart data={analysisResults.subjectAverages} />
-                <Suspense fallback={<AiSummarySkeleton />}>
-                  <AiSummaryLoader results={analysisResults} />
-                </Suspense>
-              </div>
-            </div>
-          </div>
+          <GradeAnalyzerView analysisResults={analysisResults} />
         )}
       </main>
     </div>

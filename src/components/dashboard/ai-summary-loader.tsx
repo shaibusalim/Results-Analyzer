@@ -1,9 +1,9 @@
 import { generatePerformanceSummary } from '@/ai/flows/generate-performance-summary';
-import type { getPerformanceStats } from '@/lib/analysis';
+import type { PerformanceStats } from '@/types/student';
 import { AiSummaryDisplay } from './ai-summary';
 
 interface AiSummaryLoaderProps {
-  results: ReturnType<typeof getPerformanceStats>;
+  results: PerformanceStats;
 }
 
 export default async function AiSummaryLoader({ results }: AiSummaryLoaderProps) {
