@@ -31,25 +31,31 @@ export async function uploadAndAnalyze(formData: FormData): Promise<Student[]> {
     throw new Error('No report card files were uploaded.');
   }
 
-  const analysisPromises = reportCardFiles.map(async (file) => {
-    const photoDataUri = await fileToDataURI(file);
-    const analysis = await analyzeReportCard({ photoDataUri });
+  const studentsToInsert: Omit<Student, 'id'>[] = [];
 
-    if (!analysis.isReportCard) {
-      console.warn(`Skipping file ${file.name} as it was not identified as a report card.`);
-      return null;
+  for (const file of reportCardFiles) {
+    try {
+      const photoDataUri = await fileToDataURI(file);
+      const analysis = await analyzeReportCard({ photoDataUri });
+  
+      if (!analysis.isReportCard) {
+        console.warn(`Skipping file ${file.name} as it was not identified as a report card.`);
+        continue;
+      }
+  
+      // Convert the AI output to the Student data structure
+      const student: Omit<Student, 'id'> = {
+        name: analysis.studentName,
+        indexNumber: 'N/A', // Not available from this analysis
+        results: analysis.grades,
+      };
+      studentsToInsert.push(student);
+    } catch(error) {
+        console.error(`Failed to analyze file ${file.name}:`, error);
+        // Optionally, you could collect these errors and show them to the user
     }
+  }
 
-    // Convert the AI output to the Student data structure
-    const student: Omit<Student, 'id'> = {
-      name: analysis.studentName,
-      indexNumber: 'N/A', // Not available from this analysis
-      results: analysis.grades,
-    };
-    return student;
-  });
-
-  const studentsToInsert = (await Promise.all(analysisPromises)).filter((s): s is Omit<Student, 'id'> => s !== null);
 
   if (studentsToInsert.length === 0) {
       throw new Error('None of the uploaded files could be analyzed as report cards.');
