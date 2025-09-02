@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { Suspense, useState } from 'react';
 import type { Student } from '@/types/student';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
@@ -9,32 +9,36 @@ import FileUploader from './dashboard/file-uploader';
 import { uploadAndAnalyze } from '@/actions/upload-action';
 import { useRouter } from 'next/navigation';
 import type { AnalysisResults } from '@/app/page';
-import GradeAnalyzerView from './grade-analyzer-view';
+import GradeAnalyzerView, { AiSummarySkeleton } from './grade-analyzer-view';
+import AiSummaryLoader from './dashboard/ai-summary-loader';
+import { calculateAggregateAndRank, getPerformanceStats } from '@/lib/analysis';
 
 export default function GradeAnalyzerDashboard({
   initialResults,
-  aiSummary,
 }: {
   initialResults: AnalysisResults | null;
-  aiSummary: React.ReactNode;
+  aiSummary: React.ReactNode; // This is no longer used but kept for structure
 }) {
-  const [analysisResults, setAnalysisResults] = useState(initialResults);
+  const [analysisResults, setAnalysisResults] = useState<AnalysisResults | null>(initialResults);
   const [isLoading, setIsLoading] = useState(false);
   const { toast } = useToast();
   const router = useRouter();
 
-  useEffect(() => {
-    setAnalysisResults(initialResults);
-  }, [initialResults]);
-
-  const handleDataLoaded = (students: Student[]) => {
+  const handleDataAnalyzed = (students: Student[]) => {
     setIsLoading(false);
     toast({
       title: 'Success!',
-      description: `Analyzed and saved ${students.length} student result(s).`,
+      description: `Analyzed ${students.length} student result(s).`,
     });
-    // Refresh the page to show the new data from the database
-    router.refresh();
+
+    // Process and set the results directly in the state
+    const studentsWithAggregatesAndRank = calculateAggregateAndRank(students);
+    const performanceStats = getPerformanceStats(studentsWithAggregatesAndRank);
+    const newAnalysisResults = {
+      rankedStudents: studentsWithAggregatesAndRank,
+      ...performanceStats,
+    };
+    setAnalysisResults(newAnalysisResults);
   };
 
   const handleExport = () => {
@@ -45,10 +49,8 @@ export default function GradeAnalyzerDashboard({
   };
 
   const handleReset = () => {
-    // In a real app this might clear the DB or part of it
-    // For now, it just resets the view, but data is persisted
     setAnalysisResults(null);
-    router.refresh(); // Go back to uploader
+    // No router.refresh() needed as we are not using persisted data
   };
 
   const handleFileUpload = async (formData: FormData) => {
@@ -56,7 +58,7 @@ export default function GradeAnalyzerDashboard({
     try {
       const students = await uploadAndAnalyze(formData);
       if (students && students.length > 0) {
-        handleDataLoaded(students);
+        handleDataAnalyzed(students);
       } else {
         throw new Error('Analysis failed to return any student data.');
       }
@@ -100,7 +102,10 @@ export default function GradeAnalyzerDashboard({
           </div>
         ) : (
           <GradeAnalyzerView analysisResults={analysisResults}>
-            {aiSummary}
+            <Suspense fallback={<AiSummarySkeleton />}>
+              {/* @ts-expect-error Async Server Component */}
+              <AiSummaryLoader results={analysisResults} />
+            </Suspense>
           </GradeAnalyzerView>
         )}
       </main>
