@@ -1,16 +1,15 @@
 'use client';
 
 import { useState } from 'react';
-import type { Student, PerformanceStats } from '@/types/student';
-import { calculateAggregateAndRank, getPerformanceStats } from '@/lib/analysis';
+import type { Student } from '@/types/student';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
 import { Download, FileUp } from 'lucide-react';
 import FileUploader from './dashboard/file-uploader';
-import GradeAnalyzerView from './grade-analyzer-view';
 import { uploadAndAnalyze } from '@/actions/upload-action';
-
-export type AnalysisResults = PerformanceStats & { rankedStudents: Student[] };
+import { useRouter } from 'next/navigation';
+import type { AnalysisResults } from '@/app/page';
+import GradeAnalyzerView from './grade-analyzer-view';
 
 export default function GradeAnalyzerDashboard({
   initialResults,
@@ -22,19 +21,16 @@ export default function GradeAnalyzerDashboard({
   const [analysisResults, setAnalysisResults] = useState(initialResults);
   const [isLoading, setIsLoading] = useState(false);
   const { toast } = useToast();
+  const router = useRouter();
 
   const handleDataLoaded = (students: Student[]) => {
-    const studentsWithAggregatesAndRank = calculateAggregateAndRank(students);
-    const performanceStats = getPerformanceStats(studentsWithAggregatesAndRank);
-    setAnalysisResults({
-      rankedStudents: studentsWithAggregatesAndRank,
-      ...performanceStats,
-    });
     setIsLoading(false);
     toast({
       title: 'Success!',
-      description: `Analyzed ${students.length} student result(s).`,
+      description: `Analyzed and saved ${students.length} student result(s).`,
     });
+    // Refresh the page to show the new data from the database
+    router.refresh();
   };
 
   const handleExport = () => {
@@ -45,7 +41,10 @@ export default function GradeAnalyzerDashboard({
   };
 
   const handleReset = () => {
-    setAnalysisResults(null);
+    // In a real app this might clear the DB or part of it
+    // For now, it just resets the view, but data is persisted
+    setAnalysisResults(null); 
+    router.refresh(); // Go back to uploader
   };
 
   const handleFileUpload = async (formData: FormData) => {

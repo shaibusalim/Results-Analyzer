@@ -6,7 +6,7 @@ export type SubjectGrade = {
 };
 
 export type Student = {
-  id: string;
+  id: string; // This will be the MongoDB ObjectId as a string
   name: string;
   indexNumber: string;
   results: SubjectGrade[];
