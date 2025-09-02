@@ -11,9 +11,9 @@ import FileUploader from './dashboard/file-uploader';
 import StatsGrid from './dashboard/stats-grid';
 import StudentRankingTable from './dashboard/student-ranking-table';
 import SubjectPerformanceChart from './dashboard/subject-performance-chart';
-import { AiSummary } from './dashboard/ai-summary';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './ui/card';
 import { Skeleton } from './ui/skeleton';
+import AiSummaryLoader from './dashboard/ai-summary-loader';
 
 export default function GradeAnalyzerDashboard() {
   const [students, setStudents] = useState<Student[]>([]);
@@ -91,7 +91,7 @@ export default function GradeAnalyzerDashboard() {
               <div className="space-y-6">
                 <SubjectPerformanceChart data={analysisResults.subjectAverages} />
                 <Suspense fallback={<AiSummarySkeleton />}>
-                  <AiSummary results={analysisResults} />
+                  <AiSummaryLoader results={analysisResults} />
                 </Suspense>
               </div>
             </div>

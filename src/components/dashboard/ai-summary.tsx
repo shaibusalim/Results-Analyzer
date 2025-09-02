@@ -1,30 +1,13 @@
-import { generatePerformanceSummary } from '@/ai/flows/generate-performance-summary';
+'use client';
+
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Bot, Sparkles } from 'lucide-react';
-import type { getPerformanceStats } from '@/lib/analysis';
 
-interface AiSummaryProps {
-  results: ReturnType<typeof getPerformanceStats>;
+interface AiSummaryDisplayProps {
+  summary: string;
 }
 
-export async function AiSummary({ results }: AiSummaryProps) {
-  if (!results) return null;
-
-  const topFiveStudents = results.topStudents.map(s => `${s.name} (Agg: ${s.aggregate})`).join(', ');
-  const weakestSubjects = results.subjectAverages
-    .sort((a, b) => b.average - a.average)
-    .slice(0, 3)
-    .map(s => `${s.subject} (Avg: ${s.average})`)
-    .join(', ');
-
-  const resultsSummary = `Analyzed ${results.totalStudents} students. The pass rate is ${results.passRate.toFixed(1)}%.`;
-
-  const { summary } = await generatePerformanceSummary({
-    resultsSummary,
-    topFiveStudents,
-    weakestSubjects,
-  });
-
+export function AiSummaryDisplay({ summary }: AiSummaryDisplayProps) {
   // Basic formatting for display
   const summaryPoints = summary.split('- ').filter(p => p.trim() !== '');
 
