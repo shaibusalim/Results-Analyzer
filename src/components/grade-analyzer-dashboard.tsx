@@ -9,6 +9,9 @@ import { useToast } from '@/hooks/use-toast';
 import { Download, FileUp } from 'lucide-react';
 import FileUploader from './dashboard/file-uploader';
 import GradeAnalyzerView from './grade-analyzer-view';
+import AiSummaryLoader from './dashboard/ai-summary-loader';
+import { Suspense } from 'react';
+import { AiSummarySkeleton } from './grade-analyzer-view';
 
 export default function GradeAnalyzerDashboard() {
   const [students, setStudents] = useState<Student[]>([]);
@@ -77,7 +80,12 @@ export default function GradeAnalyzerDashboard() {
             <FileUploader onDataLoaded={handleDataLoaded} isLoading={isLoading} />
           </div>
         ) : (
-          <GradeAnalyzerView analysisResults={analysisResults} />
+          <GradeAnalyzerView analysisResults={analysisResults}>
+            <Suspense fallback={<AiSummarySkeleton />}>
+              {/* @ts-expect-error Async Server Component */}
+              <AiSummaryLoader results={analysisResults} />
+            </Suspense>
+          </GradeAnalyzerView>
         )}
       </main>
     </div>

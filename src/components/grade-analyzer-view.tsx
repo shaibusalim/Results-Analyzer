@@ -1,16 +1,18 @@
-import { Suspense } from 'react';
+'use client';
+
 import type { Student, PerformanceStats } from '@/types/student';
 import StatsGrid from './dashboard/stats-grid';
 import StudentRankingTable from './dashboard/student-ranking-table';
 import SubjectPerformanceChart from './dashboard/subject-performance-chart';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './ui/card';
 import { Skeleton } from './ui/skeleton';
-import AiSummaryLoader from './dashboard/ai-summary-loader';
 
 export default function GradeAnalyzerView({
   analysisResults,
+  children,
 }: {
   analysisResults: (PerformanceStats & { rankedStudents: Student[] }) | null;
+  children: React.ReactNode;
 }) {
   if (!analysisResults) return null;
 
@@ -23,17 +25,14 @@ export default function GradeAnalyzerView({
         </div>
         <div className="space-y-6">
           <SubjectPerformanceChart data={analysisResults.subjectAverages} />
-          <Suspense fallback={<AiSummarySkeleton />}>
-            {/* @ts-expect-error Async Server Component */}
-            <AiSummaryLoader results={analysisResults} />
-          </Suspense>
+          {children}
         </div>
       </div>
     </div>
   );
 }
 
-const AiSummarySkeleton = () => (
+export const AiSummarySkeleton = () => (
     <Card>
       <CardHeader>
         <CardTitle className="text-lg flex items-center gap-2">
