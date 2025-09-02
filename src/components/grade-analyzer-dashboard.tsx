@@ -1,17 +1,17 @@
 'use client';
 
-import { useState, useMemo } from 'react';
-import type { Student } from '@/types/student';
+import { useState, useMemo, Suspense } from 'react';
+import type { Student, PerformanceStats } from '@/types/student';
 import { mockStudentData } from '@/data/mock-data';
 import { calculateAggregateAndRank, getPerformanceStats } from '@/lib/analysis';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
 import { Download, FileUp } from 'lucide-react';
 import FileUploader from './dashboard/file-uploader';
-import GradeAnalyzerView from './grade-analyzer-view';
+import GradeAnalyzerView, { AiSummarySkeleton } from './grade-analyzer-view';
 import AiSummaryLoader from './dashboard/ai-summary-loader';
-import { Suspense } from 'react';
-import { AiSummarySkeleton } from './grade-analyzer-view';
+
+export type AnalysisResults = PerformanceStats & { rankedStudents: Student[] };
 
 export default function GradeAnalyzerDashboard() {
   const [students, setStudents] = useState<Student[]>([]);
@@ -31,7 +31,7 @@ export default function GradeAnalyzerDashboard() {
     }, 1500);
   };
 
-  const analysisResults = useMemo(() => {
+  const analysisResults: AnalysisResults | null = useMemo(() => {
     if (students.length === 0) return null;
     const studentsWithAggregatesAndRank = calculateAggregateAndRank(students);
     const performanceStats = getPerformanceStats(studentsWithAggregatesAndRank);
