@@ -2,17 +2,25 @@
 
 import { analyzeReportCard } from '@/ai/flows/analyze-report-card';
 import type { Student } from '@/types/student';
+import { Readable } from 'stream';
 
-function fileToDataURI(file: File) {
-  return new Promise<string>((resolve, reject) => {
-    // This will run in a server environment, but the API is browser-based.
-    // We need to convert the file to a buffer and then to a data URI.
-    file.arrayBuffer().then(buffer => {
-        const base64 = Buffer.from(buffer).toString('base64');
-        resolve(`data:${file.type};base64,${base64}`);
-    }).catch(reject);
-  });
+async function fileToDataURI(file: File): Promise<string> {
+  const chunks: Buffer[] = [];
+  const reader = (file.stream() as unknown as ReadableStream<Uint8Array>).getReader();
+
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) {
+      break;
+    }
+    chunks.push(Buffer.from(value));
+  }
+
+  const buffer = Buffer.concat(chunks);
+  const base64 = buffer.toString('base64');
+  return `data:${file.type};base64,${base64}`;
 }
+
 
 export async function uploadAndAnalyze(formData: FormData): Promise<Student[]> {
   const reportCardFiles = formData.getAll('reportCards') as File[];
